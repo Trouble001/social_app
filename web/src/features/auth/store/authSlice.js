@@ -1,0 +1,153 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { normalizeApiError } from "../../../lib/errorNormalizer";
+import {
+  changePasswordRequest,
+  fetchMeRequest,
+  forgotPasswordRequest,
+  loginRequest,
+  logoutRequest,
+  registerRequest,
+  resetPasswordConfirmRequest,
+  updateProfileRequest,
+} from "../api/authApi";
+
+function rejectWithNormalized(thunkAPI, error) {
+  return thunkAPI.rejectWithValue(normalizeApiError(error));
+}
+
+export const hydrateSession = createAsyncThunk("auth/hydrateSession", async (_, thunkAPI) => {
+  try {
+    return await fetchMeRequest();
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const registerUser = createAsyncThunk("auth/register", async (payload, thunkAPI) => {
+  try {
+    const data = await registerRequest(payload);
+    return data.user;
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const loginUser = createAsyncThunk("auth/login", async (payload, thunkAPI) => {
+  try {
+    const data = await loginRequest(payload);
+    return data.user;
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const logoutUser = createAsyncThunk("auth/logout", async () => {
+  try {
+    await logoutRequest();
+  } finally {
+    // Always clear client auth state even if the cookie already expired
+  }
+});
+
+export const updateProfile = createAsyncThunk("auth/updateProfile", async (payload, thunkAPI) => {
+  try {
+    return await updateProfileRequest(payload);
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const changePassword = createAsyncThunk("auth/changePassword", async (payload, thunkAPI) => {
+  try {
+    await changePasswordRequest(payload);
+    return true;
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const forgotPassword = createAsyncThunk("auth/forgotPassword", async (payload, thunkAPI) => {
+  try {
+    await forgotPasswordRequest(payload);
+    return true;
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const resetPasswordConfirm = createAsyncThunk(
+  "auth/resetPasswordConfirm",
+  async (payload, thunkAPI) => {
+    try {
+      await resetPasswordConfirmRequest(payload);
+      return true;
+    } catch (error) {
+      return rejectWithNormalized(thunkAPI, error);
+    }
+  }
+);
+
+const initialState = {
+  user: null,
+  status: "idle", // 'idle' | 'loading' | 'authenticated' | 'guest'
+  isInitialized: false,
+  error: null,
+};
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    clearAuthError(state) {
+      state.error = null;
+    },
+    forceLogout(state) {
+      state.user = null;
+      state.status = "guest";
+      state.isInitialized = true;
+      state.error = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(hydrateSession.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(hydrateSession.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.status = "authenticated";
+        state.isInitialized = true;
+        state.error = null;
+      })
+      .addCase(hydrateSession.rejected, (state) => {
+        state.user = null;
+        state.status = "guest";
+        state.isInitialized = true;
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.status = "authenticated";
+        state.isInitialized = true;
+        state.error = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.status = "authenticated";
+        state.isInitialized = true;
+        state.error = null;
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = null;
+        state.status = "guest";
+        state.isInitialized = true;
+        state.error = null;
+      });
+  },
+});
+
+export const { clearAuthError, forceLogout } = authSlice.actions;
+export default authSlice.reducer;
