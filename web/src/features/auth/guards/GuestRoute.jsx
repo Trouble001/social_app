@@ -14,7 +14,7 @@ export function GuestRoute() {
   }
 
   if (isAuthenticated) {
-    const destination = location.state?.from?.pathname || "/profile";
+    const destination = location.state?.from?.pathname || "/";
     return <Navigate to={destination} replace />;
   }
 

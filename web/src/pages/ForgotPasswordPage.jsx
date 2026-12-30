@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AuthFormShell } from "../features/auth/components/AuthFormShell";
 import { useAuth } from "../features/auth/hooks/useAuth";
+import { Button } from "../components/Button";
+import { Input } from "../components/Input";
 
 export function ForgotPasswordPage() {
   const { forgotPassword } = useAuth();
@@ -33,7 +35,7 @@ export function ForgotPasswordPage() {
       errorMessage={errorMessage}
       successMessage={successMessage}
       footer={
-        <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+        <Link to="/login" className="font-medium text-rose-600 hover:text-rose-500">
           Back to login
         </Link>
       }
@@ -43,22 +45,20 @@ export function ForgotPasswordPage() {
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
             Email
           </label>
-          <input
+          <Input
             id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
-        <button
+        <Button
           type="submit"
           disabled={submitting}
-          className="w-full cursor-pointer rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
         >
           {submitting ? "Sending..." : "Send reset link"}
-        </button>
+        </Button>
       </form>
     </AuthFormShell>
   );

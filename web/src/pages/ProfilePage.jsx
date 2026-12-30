@@ -77,7 +77,7 @@ export function ProfilePage() {
               className="h-20 w-20 rounded-full object-cover ring-2 ring-white"
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-xl font-bold text-indigo-700">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-rose-100 text-xl font-bold text-rose-700">
               {(user?.username?.[0] || "U").toUpperCase()}
             </div>
           )}
@@ -105,7 +105,7 @@ export function ProfilePage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
             />
           </div>
 
@@ -118,7 +118,7 @@ export function ProfilePage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
             />
           </div>
         </div>
@@ -132,14 +132,14 @@ export function ProfilePage() {
             rows={4}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full cursor-pointer rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60 sm:w-auto sm:px-6"
+          className="w-full cursor-pointer rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-60 sm:w-auto sm:px-6"
         >
           {submitting ? "Saving..." : "Save changes"}
         </button>

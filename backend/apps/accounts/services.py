@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
@@ -112,13 +114,20 @@ def send_password_reset_email(email: str) -> None:
 
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = token_generator.make_token(user)
-    frontend_url = getattr(settings, "FRONTEND_RESET_URL", "http://localhost:5173/reset-password")
-    reset_link = f"{frontend_url}?uid={uid}&token={token}"
+    frontend_url = getattr(
+        settings,
+        "FRONTEND_RESET_URL",
+        "http://localhost:5173/reset-password",
+    ).rstrip("/")
+    query = urlencode({"uid": uid, "token": token})
+    reset_link = f"{frontend_url}?{query}"
+
+    greeting_name = (user.full_name or user.username or "there").strip()
 
     send_mail(
         subject="Reset your password",
         message=(
-            f"Hi {user.full_name},\n\n"
+            f"Hi {greeting_name},\n\n"
             f"Use the link below to reset your password:\n{reset_link}\n\n"
             "If you did not request this, you can safely ignore this email."
         ),

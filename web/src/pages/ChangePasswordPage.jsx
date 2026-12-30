@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { AuthFormShell } from "../features/auth/components/AuthFormShell";
 import { useAuth } from "../features/auth/hooks/useAuth";
+import { Button } from "../components/Button";
+import { Input } from "../components/Input";
 
 export function ChangePasswordPage() {
   const { changePassword } = useAuth();
@@ -47,13 +49,12 @@ export function ChangePasswordPage() {
           <label htmlFor="current_password" className="mb-1.5 block text-sm font-medium text-slate-700">
             Current Password
           </label>
-          <input
+          <Input
             id="current_password"
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             required
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
 
@@ -61,13 +62,12 @@ export function ChangePasswordPage() {
           <label htmlFor="new_password" className="mb-1.5 block text-sm font-medium text-slate-700">
             New Password
           </label>
-          <input
+          <Input
             id="new_password"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             required
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
 
@@ -78,23 +78,21 @@ export function ChangePasswordPage() {
           >
             Repeat New Password
           </label>
-          <input
+          <Input
             id="repeat_new_password"
             type="password"
             value={repeatNewPassword}
             onChange={(e) => setRepeatNewPassword(e.target.value)}
             required
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-          />
+            />
         </div>
 
-        <button
+        <Button
           type="submit"
           disabled={submitting}
-          className="w-full cursor-pointer rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
         >
           {submitting ? "Updating..." : "Update password"}
-        </button>
+        </Button>
       </form>
     </AuthFormShell>
   );

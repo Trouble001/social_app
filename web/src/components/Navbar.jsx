@@ -6,7 +6,7 @@ function navClass({ isActive }) {
   return [
     "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
     isActive
-      ? "bg-indigo-50 text-indigo-700"
+      ? "bg-rose-50 text-rose-700"
       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
   ].join(" ");
 }
@@ -32,14 +32,14 @@ export function Navbar() {
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          to={isAuthenticated ? "/profile" : "/login"}
+          to={isAuthenticated ? "/" : "/login"}
           onClick={() => setMenuOpen(false)}
           className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-semibold text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-600 text-sm font-semibold text-white">
             S
           </span>
-          <span>SocialApp</span>
+          <span>Sticked</span>
         </Link>
 
         {/* Desktop & Tablet Nav */}
@@ -49,6 +49,9 @@ export function Navbar() {
               <span className="mr-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
                 @{user?.username}
               </span>
+              <NavLink to="/" className={navClass}>
+                Home
+              </NavLink>
               <NavLink to="/profile" className={navClass}>
                 Profile
               </NavLink>
@@ -71,7 +74,7 @@ export function Navbar() {
               </NavLink>
               <NavLink
                 to="/register"
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-indigo-500"
+                className="rounded-lg bg-rose-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-rose-500"
               >
                 Create Account
               </NavLink>
@@ -100,6 +103,9 @@ export function Navbar() {
                 <div className="px-3 py-1 text-xs font-medium text-slate-500">
                   Signed in as @{user?.username}
                 </div>
+                <NavLink to="/" onClick={() => setMenuOpen(false)} className={navClass}>
+                  Home
+                </NavLink>
                 <NavLink to="/profile" onClick={() => setMenuOpen(false)} className={navClass}>
                   Profile
                 </NavLink>
