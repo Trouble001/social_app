@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { AuthFormShell } from "../features/auth/components/AuthFormShell";
 import { useAuth } from "../features/auth/hooks/useAuth";
-
+import { hydrateSession } from "../features/auth/store/authSlice";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -35,8 +37,16 @@ export function RegisterPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
+
     setErrorMessage("");
     setFieldErrors({});
+
+    if (password !== repeatPassword) {
+      setFieldErrors({ repeat_password: ["Passwords do not match."] });
+      return;
+    }
+
     setSubmitting(true);
 
     const formData = new FormData();
@@ -52,6 +62,7 @@ export function RegisterPage() {
 
     try {
       await register(formData);
+      await dispatch(hydrateSession()).unwrap();
       navigate("/", { replace: true });
     } catch (err) {
       setErrorMessage(err?.message || "Registration failed.");
@@ -76,7 +87,7 @@ export function RegisterPage() {
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-slate-700">
@@ -136,6 +147,9 @@ export function RegisterPage() {
             onChange={(e) => setBio(e.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
           />
+          {fieldErrors.bio ? (
+            <p className="mt-1 text-xs text-red-600">{fieldErrors.bio[0]}</p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-300 p-4 sm:flex-row sm:items-center">
@@ -206,10 +220,7 @@ export function RegisterPage() {
           </div>
         </div>
 
-        <Button
-          type="submit"
-          disabled={submitting}
-        >
+        <Button type="submit" disabled={submitting}>
           {submitting ? "Creating account..." : "Create account"}
         </Button>
       </form>

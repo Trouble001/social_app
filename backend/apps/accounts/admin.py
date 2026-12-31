@@ -17,10 +17,23 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ("is_staff", "is_superuser", "is_active", "is_email_verified")
     search_fields = ("email", "username", "full_name")
     ordering = ("-created_at",)
+    readonly_fields = ("created_at", "updated_at")
 
     fieldsets = (
         (None, {"fields": ("email", "username", "full_name", "password")}),
-        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "is_email_verified", "groups", "user_permissions")}),
+        (
+            "Permissions",
+            {
+                "fields": (
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                    "is_email_verified",
+                    "groups",
+                    "user_permissions",
+                )
+            },
+        ),
         ("Important dates", {"fields": ("last_login", "created_at", "updated_at")}),
     )
     add_fieldsets = (

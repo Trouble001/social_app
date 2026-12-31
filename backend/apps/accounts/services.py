@@ -39,6 +39,7 @@ def register_user(validated_data: dict) -> tuple[object, dict[str, str]]:
         profile.avatar = avatar
     profile.save()
 
+    user.refresh_from_db()
     tokens = issue_token_pair(user)
     return user, tokens
 
@@ -123,7 +124,7 @@ def send_password_reset_email(email: str) -> None:
     reset_link = f"{frontend_url}?{query}"
 
     greeting_name = (user.full_name or user.username or "there").strip()
-  
+
     send_mail(
         subject="Reset your password",
         message=(

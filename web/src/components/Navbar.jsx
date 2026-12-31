@@ -16,6 +16,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const isAdmin = Boolean(user?.is_staff || user?.is_superuser);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -58,6 +59,11 @@ export function Navbar() {
               <NavLink to="/change-password" className={navClass}>
                 Security
               </NavLink>
+              {isAdmin && (
+                <NavLink to="/admin" className={navClass}>
+                  Admin
+                </NavLink>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -116,6 +122,15 @@ export function Navbar() {
                 >
                   Change Password
                 </NavLink>
+                {isAdmin ? (
+                  <NavLink
+                    to="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className={navClass}
+                  >
+                    Admin
+                  </NavLink>
+                ) : null}
                 <button
                   type="button"
                   onClick={handleLogout}

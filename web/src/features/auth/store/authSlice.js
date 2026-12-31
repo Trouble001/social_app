@@ -151,3 +151,8 @@ const authSlice = createSlice({
 
 export const { clearAuthError, forceLogout } = authSlice.actions;
 export default authSlice.reducer;
+
+// Optional addition at the bottom of authSlice.js
+export const selectCurrentUser = (state) => state.auth?.user ?? null;
+export const selectIsAdmin = (state) =>
+  Boolean(state.auth?.user?.is_staff || state.auth?.user?.is_superuser);

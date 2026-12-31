@@ -24,6 +24,8 @@ class UserSummarySerializer(serializers.ModelSerializer):
             "username",
             "full_name",
             "is_email_verified",
+            "is_staff",
+            "is_superuser",
             "bio",
             "avatar",
             "created_at",
