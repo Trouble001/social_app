@@ -123,7 +123,7 @@ def send_password_reset_email(email: str) -> None:
     reset_link = f"{frontend_url}?{query}"
 
     greeting_name = (user.full_name or user.username or "there").strip()
-
+  
     send_mail(
         subject="Reset your password",
         message=(
