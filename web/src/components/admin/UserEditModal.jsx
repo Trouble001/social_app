@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { Button } from "../Button";
 import { Input } from "../Input";
 
@@ -46,17 +46,23 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-2 sm:items-center sm:p-4">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-slate-900">Edit User</h2>
-          <button type="button" onClick={onClose} className="text-sm text-slate-500 hover:text-slate-800">
+          <button
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+          >
             Close
           </button>
         </div>
 
         {errorMessage ? (
-          <div className="mb-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{errorMessage}</div>
+          <div className="mb-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            {errorMessage}
+          </div>
         ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -93,6 +99,9 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))}
               required
             />
+            {fieldErrors.full_name?.[0] ? (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.full_name[0]}</p>
+            ) : null}
           </div>
 
           <div>
@@ -103,10 +112,13 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))}
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-rose-500"
             />
+            {fieldErrors.bio?.[0] ? (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.bio[0]}</p>
+            ) : null}
           </div>
 
-          <div className="flex flex-wrap gap-5 pt-1 text-sm text-slate-700">
-            <label className="flex items-center gap-2">
+          <div className="flex flex-wrap gap-4 pt-1 text-sm text-slate-700 sm:gap-5">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={form.is_active}
@@ -114,7 +126,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               />
               Active
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={form.is_staff}
@@ -122,7 +134,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               />
               Staff / Admin
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={form.is_email_verified}
@@ -132,11 +144,16 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" onClick={onClose} disabled={submitting}>
+          <div className="flex flex-col-reverse gap-2 pt-3 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="bg-inherit border border-rose-200 text-rose-600 w-full sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
               {submitting ? "Saving..." : "Save changes"}
             </Button>
           </div>

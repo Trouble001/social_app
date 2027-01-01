@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { useAdmin } from "../../features/admin/hooks/useAdmin";
 import { AdminUsersPage } from "./AdminUsersPage";
 
@@ -18,18 +18,25 @@ export function AdminDashboardPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
-          <p className="text-sm text-slate-600">Manage users, roles, and upcoming post moderation.</p>
+    <div className="w-full mx-auto max-w-6xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Admin Dashboard
+          </h1>
+          <p className="text-xs text-slate-600 sm:text-sm">
+            Manage users, roles, and upcoming post moderation.
+          </p>
         </div>
-        <div className="flex gap-2 rounded-xl bg-slate-100 p-1">
+
+        <div className="flex w-full gap-1.5 overflow-x-auto rounded-xl bg-slate-100 p-1 sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab("users")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
-              activeTab === "users" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+            className={`flex-1 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition sm:flex-initial ${
+              activeTab === "users"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Users
@@ -37,8 +44,10 @@ export function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab("posts")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
-              activeTab === "posts" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+            className={`flex-1 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition sm:flex-initial ${
+              activeTab === "posts"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Posts (Soon)
@@ -46,11 +55,16 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{card.label}</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
+          <div
+            key={card.label}
+            className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+          >
+            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">
+              {card.label}
+            </p>
+            <p className="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl">
               {loadingOverview ? "..." : card.value}
             </p>
           </div>
@@ -60,8 +74,9 @@ export function AdminDashboardPage() {
       {activeTab === "users" ? (
         <AdminUsersPage />
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-          Post moderation module will plug in here under <code className="font-mono">/api/v1/admin/posts/</code>.
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 sm:p-8">
+          Post moderation module will plug in here under{" "}
+          <code className="font-mono">/api/v1/admin/posts/</code>.
         </div>
       )}
     </div>
