@@ -1,7 +1,9 @@
 import uuid
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
 from .managers import UserManager
@@ -33,6 +35,10 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     is_email_verified = models.BooleanField(default=False)
+
+    # Account lifecycle timestamps
+    deactivated_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     objects = UserManager()
 
@@ -71,3 +77,44 @@ class Profile(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"Profile({self.user.username})"
+
+
+class AccountAuditLog(models.Model):
+    """Append-only accountability log that survives user anonymization/deletion."""
+
+    class Action(models.TextChoices):
+        DEACTIVATED = "deactivated", "Deactivated"
+        REACTIVATED = "reactivated", "Reactivated"
+        DELETED_ANONYMIZED = "deleted_anonymized", "Deleted (Anonymized)"
+        ADMIN_UPDATED = "admin_updated", "Admin Updated"
+        ADMIN_DELETED_ANONYMIZED = "admin_deleted_anonymized", "Admin Deleted (Anonymized)"
+
+    class ActorType(models.TextChoices):
+        USER = "user", "User"
+        ADMIN = "admin", "Admin"
+        SYSTEM = "system", "System"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    target_user_id = models.UUIDField(db_index=True)
+    target_username_snapshot = models.CharField(max_length=64, blank=True)
+    actor_type = models.CharField(max_length=16, choices=ActorType.choices)
+    actor_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="account_audit_actions",
+    )
+    action = models.CharField(max_length=32, choices=Action.choices, db_index=True)
+    reason = models.CharField(max_length=255, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["target_user_id", "-created_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.action} target={self.target_user_id}"

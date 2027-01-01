@@ -1,13 +1,19 @@
 from django.conf import settings
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.core.responses import success_response
+
 from .cookies import build_auth_cookies, clear_auth_cookies, is_mobile_client
+from .lifecycle_services import anonymize_delete_user_account, deactivate_own_account
+from .models import AccountAuditLog
 from .serializers import (
     ChangePasswordSerializer,
+    DeactivateAccountSerializer,
+    DeleteAccountSerializer,
     ForgotPasswordSerializer,
     LoginSerializer,
     LogoutSerializer,
@@ -21,6 +27,7 @@ from .services import (
     blacklist_refresh_token,
     change_user_password,
     confirm_password_reset,
+    issue_token_pair,
     register_user,
     rotate_refresh_token,
     send_password_reset_email,
@@ -62,8 +69,6 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
-        from .services import issue_token_pair
-
         tokens = issue_token_pair(user)
         return _auth_success_response(
             user=user,
@@ -174,3 +179,57 @@ class ResetPasswordConfirmView(APIView):
             new_password=serializer.validated_data["new_password"],
         )
         return success_response(data=None, message="Password reset successful.")
+
+
+class DeactivateAccountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = DeactivateAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        raw_refresh = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
+        blacklist_refresh_token(raw_refresh)
+
+        deactivate_own_account(user=request.user, reason=serializer.validated_data["reason"])
+
+        response = success_response(
+            data=None,
+            message="Account deactivated. Log back in anytime to reactivate.",
+            status_code=status.HTTP_200_OK,
+        )
+        clear_auth_cookies(response)
+        return response
+
+
+class DeleteAccountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.is_staff or request.user.is_superuser:
+            raise PermissionDenied(
+                "Staff and superuser accounts cannot be deleted via self-service. "
+                "Demote or transfer admin rights first."
+            )
+
+        serializer = DeleteAccountSerializer(data=request.data, context={"user": request.user})
+        serializer.is_valid(raise_exception=True)
+
+        raw_refresh = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
+        blacklist_refresh_token(raw_refresh)
+
+        anonymize_delete_user_account(
+            target_user=request.user,
+            actor_type=AccountAuditLog.ActorType.USER,
+            actor_user=request.user,
+            reason=serializer.validated_data["reason"],
+            audit_action=AccountAuditLog.Action.DELETED_ANONYMIZED,
+        )
+
+        response = success_response(
+            data=None,
+            message="Account permanently deleted.",
+            status_code=status.HTTP_200_OK,
+        )
+        clear_auth_cookies(response)
+        return response

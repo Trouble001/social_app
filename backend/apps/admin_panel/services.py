@@ -1,7 +1,11 @@
 from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from apps.accounts.models import Profile
+from apps.accounts.lifecycle_services import (
+    anonymize_delete_user_account,
+    record_account_audit,
+)
+from apps.accounts.models import AccountAuditLog, Profile
 
 
 @transaction.atomic
@@ -17,29 +21,44 @@ def update_user_by_admin(*, actor, target_user, validated_data: dict):
             raise PermissionDenied("Only a superuser can modify another superuser's privileges.")
 
     user_fields = ("email", "username", "full_name", "is_active", "is_staff", "is_email_verified")
-    user_changed = False
+    changed_fields = []
     for field in user_fields:
-        if field in validated_data:
+        if field in validated_data and getattr(target_user, field) != validated_data[field]:
             setattr(target_user, field, validated_data[field])
-            user_changed = True
+            changed_fields.append(field)
 
-    if user_changed:
+    if changed_fields:
         target_user.full_clean()
         target_user.save()
 
+    bio_changed = False
     if "bio" in validated_data:
         profile, _ = Profile.objects.get_or_create(user=target_user)
-        profile.bio = validated_data["bio"].strip()
-        profile.save()
+        new_bio = validated_data["bio"].strip()
+        if profile.bio != new_bio:
+            profile.bio = new_bio
+            profile.save()
+            bio_changed = True
+
+    if changed_fields or bio_changed:
+        record_account_audit(
+            target_user=target_user,
+            actor_type=AccountAuditLog.ActorType.ADMIN,
+            actor_user=actor,
+            action=AccountAuditLog.Action.ADMIN_UPDATED,
+            metadata={"changed_fields": changed_fields, "bio_changed": bio_changed},
+        )
 
     target_user.refresh_from_db()
     return target_user
 
 
 @transaction.atomic
-def delete_user_by_admin(*, actor, target_user) -> None:
-    if actor.pk == target_user.pk:
-        raise ValidationError({"detail": "You cannot delete your own account."})
-    if target_user.is_superuser and not actor.is_superuser:
-        raise PermissionDenied("Only a superuser can delete a superuser.")
-    target_user.delete()
+def delete_user_by_admin(*, actor, target_user, reason: str = "") -> None:
+    anonymize_delete_user_account(
+        target_user=target_user,
+        actor_type=AccountAuditLog.ActorType.ADMIN,
+        actor_user=actor,
+        reason=reason or "Deleted by admin",
+        audit_action=AccountAuditLog.Action.ADMIN_DELETED_ANONYMIZED,
+    )

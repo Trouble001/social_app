@@ -4,6 +4,7 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
+from .lifecycle_services import reactivate_user_on_login
 
 User = get_user_model()
 token_generator = PasswordResetTokenGenerator()
@@ -84,8 +85,26 @@ class LoginSerializer(serializers.Serializer):
         else:
             user_obj = User.objects.filter(username=identifier).first()
 
+        if user_obj and user_obj.deleted_at is not None:
+            raise serializers.ValidationError("This account has been permanently deleted.")
+
+        # Case A: Temporarily deactivated account logging back in
+        if (
+            user_obj
+            and not user_obj.is_active
+            and user_obj.deactivated_at is not None
+            and user_obj.check_password(password)
+        ):
+            user = reactivate_user_on_login(user=user_obj)
+            attrs["user"] = user
+            return attrs
+
         email_for_auth = user_obj.email if user_obj else identifier
-        user = authenticate(request=self.context.get("request"), email=email_for_auth, password=password)
+        user = authenticate(
+            request=self.context.get("request"),
+            email=email_for_auth,
+            password=password,
+        )
 
         if not user:
             raise serializers.ValidationError("Invalid credentials.")
@@ -172,3 +191,18 @@ class ResetPasswordConfirmSerializer(serializers.Serializer):
         validate_password(attrs["new_password"], user=user)
         attrs["user"] = user
         return attrs
+
+
+class DeactivateAccountSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True)
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+
+    def validate_password(self, value: str) -> str:
+        user = self.context["user"]
+        if not user.check_password(value):
+            raise serializers.ValidationError("Password is incorrect.")
+        return value

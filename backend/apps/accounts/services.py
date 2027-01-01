@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils.encoding import force_bytes
@@ -11,7 +12,8 @@ from rest_framework.exceptions import AuthenticationFailed, ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import Profile
+from .lifecycle_services import anonymize_delete_user_account
+from .models import AccountAuditLog, Profile
 
 User = get_user_model()
 token_generator = PasswordResetTokenGenerator()
@@ -143,3 +145,36 @@ def confirm_password_reset(user, new_password: str) -> None:
         raise ValidationError({"new_password": "New password is required."})
     user.set_password(new_password)
     user.save(update_fields=["password", "updated_at"])
+
+
+def _has_other_active_superuser(target_user) -> bool:
+    return (
+        User.objects.filter(
+            is_superuser=True,
+            is_active=True,
+            deleted_at__isnull=True,
+        )
+        .exclude(pk=target_user.pk)
+        .exists()
+    )
+
+
+def delete_user_by_admin(*, actor, target_user, reason: str = "") -> None:
+    if actor.pk == target_user.pk:
+        raise PermissionDenied(
+            "You cannot delete your own account from the admin panel. Use account settings instead."
+        )
+
+    if (target_user.is_staff or target_user.is_superuser) and not actor.is_superuser:
+        raise PermissionDenied("Only a superuser can delete staff or superuser accounts.")
+
+    if target_user.is_superuser and not _has_other_active_superuser(target_user):
+        raise ValidationError({"detail": "Cannot delete the last active superuser account."})
+
+    anonymize_delete_user_account(
+        target_user=target_user,
+        actor_type=AccountAuditLog.ActorType.ADMIN,
+        actor_user=actor,
+        reason=reason,
+        audit_action=AccountAuditLog.Action.ADMIN_DELETED_ANONYMIZED,
+    )
