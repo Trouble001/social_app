@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import { useAdmin } from "../../features/admin/hooks/useAdmin";
+import { AdminAuditLogsTab } from "./AdminAuditLogsTab";
 import { AdminUsersPage } from "./AdminUsersPage";
 
 export function AdminDashboardPage() {
@@ -18,14 +19,14 @@ export function AdminDashboardPage() {
   ];
 
   return (
-    <div className="w-full mx-auto max-w-6xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Admin Dashboard
           </h1>
           <p className="text-xs text-slate-600 sm:text-sm">
-            Manage users, roles, and upcoming post moderation.
+            Manage users, roles, audit trails, and upcoming post moderation.
           </p>
         </div>
 
@@ -40,6 +41,17 @@ export function AdminDashboardPage() {
             }`}
           >
             Users
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("audit")}
+            className={`flex-1 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition sm:flex-initial ${
+              activeTab === "audit"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Audit Logs
           </button>
           <button
             type="button"
@@ -73,6 +85,8 @@ export function AdminDashboardPage() {
 
       {activeTab === "users" ? (
         <AdminUsersPage />
+      ) : activeTab === "audit" ? (
+        <AdminAuditLogsTab />
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600 sm:p-8">
           Post moderation module will plug in here under{" "}

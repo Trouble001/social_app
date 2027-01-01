@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { normalizeApiError } from "../../../lib/errorNormalizer";
 import {
   deleteAdminUserRequest,
+  fetchAdminAuditLogsRequest,
   fetchAdminOverviewRequest,
   fetchAdminUserDetailRequest,
   fetchAdminUsersRequest,
@@ -47,22 +48,39 @@ export const updateAdminUser = createAsyncThunk(
   }
 );
 
-export const deleteAdminUser = createAsyncThunk("admin/deleteUser", async (userId, thunkAPI) => {
-  try {
-    await deleteAdminUserRequest(userId);
-    return userId;
-  } catch (error) {
-    return rejectNormalized(thunkAPI, error);
+export const deleteAdminUser = createAsyncThunk(
+  "admin/deleteUser",
+  async ({ userId, reason = "" }, thunkAPI) => {
+    try {
+      await deleteAdminUserRequest(userId, reason);
+      return userId;
+    } catch (error) {
+      return rejectNormalized(thunkAPI, error);
+    }
   }
-});
+);
+
+export const fetchAdminAuditLogs = createAsyncThunk(
+  "admin/fetchAuditLogs",
+  async (params, thunkAPI) => {
+    try {
+      return await fetchAdminAuditLogsRequest(params);
+    } catch (error) {
+      return rejectNormalized(thunkAPI, error);
+    }
+  }
+);
 
 const initialState = {
   overview: null,
   users: [],
   pagination: { count: 0, page: 1, totalPages: 1, next: null, previous: null },
+  auditLogs: [],
+  auditPagination: { count: 0, page: 1, totalPages: 1, next: null, previous: null },
   selectedUser: null,
   loadingOverview: false,
   loadingUsers: false,
+  loadingAuditLogs: false,
   mutating: false,
   error: null,
 };
@@ -145,6 +163,25 @@ const adminSlice = createSlice({
       })
       .addCase(deleteAdminUser.rejected, (state, action) => {
         state.mutating = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchAdminAuditLogs.pending, (state) => {
+        state.loadingAuditLogs = true;
+        state.error = null;
+      })
+      .addCase(fetchAdminAuditLogs.fulfilled, (state, action) => {
+        state.loadingAuditLogs = false;
+        state.auditLogs = action.payload.results || [];
+        state.auditPagination = {
+          count: action.payload.count ?? 0,
+          page: action.payload.page ?? 1,
+          totalPages: action.payload.total_pages ?? 1,
+          next: action.payload.next ?? null,
+          previous: action.payload.previous ?? null,
+        };
+      })
+      .addCase(fetchAdminAuditLogs.rejected, (state, action) => {
+        state.loadingAuditLogs = false;
         state.error = action.payload;
       });
   },

@@ -9,6 +9,7 @@ import { ProfilePage } from "../pages/ProfilePage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { Home } from "../pages/Home";
+import { PrivacyPolicyPage } from "../pages/PrivacyPolicyPage";
 import { AdminRoute } from "../routes/AdminRoute";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 
@@ -27,6 +28,7 @@ export function AppRouter() {
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
           </Route>

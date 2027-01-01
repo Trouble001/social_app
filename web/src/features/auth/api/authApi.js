@@ -35,6 +35,16 @@ export async function changePasswordRequest(payload) {
   await apiClient.post(`${API_AUTH_PREFIX}/change-password/`, payload);
 }
 
+export async function deactivateAccountRequest(payload = {}) {
+  const { data } = await apiClient.post(`${API_AUTH_PREFIX}/deactivate/`, payload);
+  return data.data;
+}
+
+export async function deleteAccountRequest(payload) {
+  const { data } = await apiClient.post(`${API_AUTH_PREFIX}/delete-account/`, payload);
+  return data.data;
+}
+
 export async function forgotPasswordRequest(payload) {
   await apiClient.post(`${API_AUTH_PREFIX}/forgot-password/`, payload);
 }

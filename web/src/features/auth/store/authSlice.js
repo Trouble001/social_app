@@ -2,6 +2,8 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { normalizeApiError } from "../../../lib/errorNormalizer";
 import {
   changePasswordRequest,
+  deactivateAccountRequest,
+  deleteAccountRequest,
   fetchMeRequest,
   forgotPasswordRequest,
   loginRequest,
@@ -60,6 +62,27 @@ export const updateProfile = createAsyncThunk("auth/updateProfile", async (paylo
 export const changePassword = createAsyncThunk("auth/changePassword", async (payload, thunkAPI) => {
   try {
     await changePasswordRequest(payload);
+    return true;
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const deactivateAccount = createAsyncThunk(
+  "auth/deactivateAccount",
+  async (payload = {}, thunkAPI) => {
+    try {
+      await deactivateAccountRequest(payload);
+      return true;
+    } catch (error) {
+      return rejectWithNormalized(thunkAPI, error);
+    }
+  }
+);
+
+export const deleteAccount = createAsyncThunk("auth/deleteAccount", async (payload, thunkAPI) => {
+  try {
+    await deleteAccountRequest(payload);
     return true;
   } catch (error) {
     return rejectWithNormalized(thunkAPI, error);
@@ -145,6 +168,18 @@ const authSlice = createSlice({
         state.status = "guest";
         state.isInitialized = true;
         state.error = null;
+      })
+      .addCase(deactivateAccount.fulfilled, (state) => {
+        state.user = null;
+        state.status = "guest";
+        state.isInitialized = true;
+        state.error = null;
+      })
+      .addCase(deleteAccount.fulfilled, (state) => {
+        state.user = null;
+        state.status = "guest";
+        state.isInitialized = true;
+        state.error = null;
       });
   },
 });
@@ -152,7 +187,6 @@ const authSlice = createSlice({
 export const { clearAuthError, forceLogout } = authSlice.actions;
 export default authSlice.reducer;
 
-// Optional addition at the bottom of authSlice.js
 export const selectCurrentUser = (state) => state.auth?.user ?? null;
 export const selectIsAdmin = (state) =>
   Boolean(state.auth?.user?.is_staff || state.auth?.user?.is_superuser);

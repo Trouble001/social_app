@@ -85,7 +85,7 @@ export function ResetPasswordPage() {
             required
           />
           {fieldErrors.new_password?.[0] ? (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.new_password[0]}</p>
+            <p className="mt-1 text-xs text-rose-600">{fieldErrors.new_password[0]}</p>
           ) : null}
         </div>
 
@@ -110,7 +110,7 @@ export function ResetPasswordPage() {
             required
           />
           {fieldErrors.repeat_new_password?.[0] ? (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.repeat_new_password[0]}</p>
+            <p className="mt-1 text-xs text-rose-600">{fieldErrors.repeat_new_password[0]}</p>
           ) : null}
         </div>
 

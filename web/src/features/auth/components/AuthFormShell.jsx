@@ -18,7 +18,7 @@ export function AuthFormShell({
         {errorMessage ? (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
           >
             {errorMessage}
           </div>

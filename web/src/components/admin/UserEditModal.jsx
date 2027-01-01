@@ -60,7 +60,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
         </div>
 
         {errorMessage ? (
-          <div className="mb-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <div className="mb-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
             {errorMessage}
           </div>
         ) : null}
@@ -75,7 +75,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
                 required
               />
               {fieldErrors.username?.[0] ? (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.username[0]}</p>
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.username[0]}</p>
               ) : null}
             </div>
             <div>
@@ -87,7 +87,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
                 required
               />
               {fieldErrors.email?.[0] ? (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.email[0]}</p>
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.email[0]}</p>
               ) : null}
             </div>
           </div>
@@ -100,7 +100,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               required
             />
             {fieldErrors.full_name?.[0] ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.full_name[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.full_name[0]}</p>
             ) : null}
           </div>
 
@@ -113,7 +113,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-rose-500"
             />
             {fieldErrors.bio?.[0] ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.bio[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.bio[0]}</p>
             ) : null}
           </div>
 

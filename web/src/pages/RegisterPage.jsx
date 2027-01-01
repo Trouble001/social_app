@@ -100,7 +100,7 @@ export function RegisterPage() {
               required
             />
             {fieldErrors.username ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.username[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.username[0]}</p>
             ) : null}
           </div>
 
@@ -116,7 +116,7 @@ export function RegisterPage() {
               required
             />
             {fieldErrors.email ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.email[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.email[0]}</p>
             ) : null}
           </div>
         </div>
@@ -132,7 +132,7 @@ export function RegisterPage() {
             required
           />
           {fieldErrors.full_name ? (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.full_name[0]}</p>
+            <p className="mt-1 text-xs text-rose-600">{fieldErrors.full_name[0]}</p>
           ) : null}
         </div>
 
@@ -148,7 +148,7 @@ export function RegisterPage() {
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
           />
           {fieldErrors.bio ? (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.bio[0]}</p>
+            <p className="mt-1 text-xs text-rose-600">{fieldErrors.bio[0]}</p>
           ) : null}
         </div>
 
@@ -176,7 +176,7 @@ export function RegisterPage() {
               className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-rose-50 file:px-3 file:py-1.5 file:font-medium file:text-rose-700 hover:file:bg-rose-100"
             />
             {fieldErrors.avatar ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.avatar[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.avatar[0]}</p>
             ) : null}
           </div>
         </div>
@@ -195,7 +195,7 @@ export function RegisterPage() {
               autoComplete="new-password"
             />
             {fieldErrors.password ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.password[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.password[0]}</p>
             ) : null}
           </div>
 
@@ -215,7 +215,7 @@ export function RegisterPage() {
               autoComplete="new-password"
             />
             {fieldErrors.repeat_password ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.repeat_password[0]}</p>
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.repeat_password[0]}</p>
             ) : null}
           </div>
         </div>

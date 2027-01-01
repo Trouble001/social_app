@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { useAuth } from "../../features/auth/hooks/useAuth";
 import { useAdmin } from "../../features/admin/hooks/useAdmin";
 import { UserEditModal } from "../../components/admin/UserEditModal";
 
 export function AdminUsersPage() {
+  const { user: currentUser } = useAuth();
   const { users, pagination, loadingUsers, mutating, error, loadUsers, editUser, removeUser } =
     useAdmin();
 
@@ -16,9 +18,14 @@ export function AdminUsersPage() {
   }, [loadUsers, search, isActive, page]);
 
   async function handleDelete(user) {
+    if (user.id === currentUser?.id) {
+      alert("You cannot delete your own account from the admin panel.");
+      return;
+    }
     if (!window.confirm(`Delete @${user.username}? This cannot be undone.`)) return;
+    const reason = window.prompt("Optional reason for audit log:", "") ?? "";
     try {
-      await removeUser(user.id);
+      await removeUser(user.id, reason.trim());
     } catch (err) {
       alert(err?.message || "Failed to delete user.");
     }
@@ -53,7 +60,7 @@ export function AdminUsersPage() {
       </div>
 
       {error?.message ? (
-        <div className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+        <div className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
           {error.message}
         </div>
       ) : null}
@@ -69,56 +76,57 @@ export function AdminUsersPage() {
             No users found.
           </div>
         ) : (
-          users.map((u) => (
-            <div
-              key={u.id}
-              className="space-y-3 rounded-xl border border-slate-200 p-3.5"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate font-semibold text-slate-900">{u.full_name}</div>
-                  <div className="truncate text-xs text-slate-500">@{u.username}</div>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    u.is_active
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {u.is_active ? "Active" : "Inactive"}
-                </span>
-              </div>
-
-              <div className="space-y-1 text-xs text-slate-600">
-                <div className="break-all">{u.email}</div>
-                <div>
-                  Role:{" "}
-                  <span className="font-medium text-slate-800">
-                    {u.is_superuser ? "Superuser" : u.is_staff ? "Staff" : "User"}
+          users.map((u) => {
+            const isSelf = u.id === currentUser?.id;
+            return (
+              <div key={u.id} className="space-y-3 rounded-xl border border-slate-200 p-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold text-slate-900">{u.full_name}</div>
+                    <div className="truncate text-xs text-slate-500">@{u.username}</div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                      u.is_active
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {u.is_active ? "Active" : "Inactive"}
                   </span>
                 </div>
-              </div>
 
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setEditingUser(u)}
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={mutating}
-                  onClick={() => handleDelete(u)}
-                  className="flex-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                >
-                  Delete
-                </button>
+                <div className="space-y-1 text-xs text-slate-600">
+                  <div className="break-all">{u.email}</div>
+                  <div>
+                    Role:{" "}
+                    <span className="font-medium text-slate-800">
+                      {u.is_superuser ? "Superuser" : u.is_staff ? "Staff" : "User"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setEditingUser(u)}
+                    className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={mutating || isSelf}
+                    title={isSelf ? "Cannot delete your own account" : "Delete user"}
+                    onClick={() => handleDelete(u)}
+                    className="flex-1 rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isSelf ? "You" : "Delete"}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -148,48 +156,52 @@ export function AdminUsersPage() {
                 </td>
               </tr>
             ) : (
-              users.map((u) => (
-                <tr key={u.id}>
-                  <td className="py-3 pr-4">
-                    <div className="font-medium text-slate-900">{u.full_name}</div>
-                    <div className="text-xs text-slate-500">@{u.username}</div>
-                  </td>
-                  <td className="py-3 pr-4 text-slate-700">{u.email}</td>
-                  <td className="py-3 pr-4">
-                    {u.is_superuser ? "Superuser" : u.is_staff ? "Staff" : "User"}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        u.is_active
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {u.is_active ? "Active" : "Inactive"}
-                    </span>
-                  </td>
-                  <td className="py-3 text-right">
-                    <div className="inline-flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingUser(u)}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              users.map((u) => {
+                const isSelf = u.id === currentUser?.id;
+                return (
+                  <tr key={u.id}>
+                    <td className="py-3 pr-4">
+                      <div className="font-medium text-slate-900">{u.full_name}</div>
+                      <div className="text-xs text-slate-500">@{u.username}</div>
+                    </td>
+                    <td className="py-3 pr-4 text-slate-700">{u.email}</td>
+                    <td className="py-3 pr-4">
+                      {u.is_superuser ? "Superuser" : u.is_staff ? "Staff" : "User"}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          u.is_active
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
                       >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        disabled={mutating}
-                        onClick={() => handleDelete(u)}
-                        className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        {u.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td className="py-3 text-right">
+                      <div className="inline-flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingUser(u)}
+                          className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={mutating || isSelf}
+                          title={isSelf ? "Cannot delete your own account" : "Delete user"}
+                          onClick={() => handleDelete(u)}
+                          className="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isSelf ? "You" : "Delete"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

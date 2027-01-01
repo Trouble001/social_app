@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   changePassword,
   clearAuthError,
+  deactivateAccount,
+  deleteAccount,
   forgotPassword,
   hydrateSession,
   loginUser,
@@ -29,6 +31,11 @@ export function useAuth() {
     logout: useCallback(() => dispatch(logoutUser()).unwrap(), [dispatch]),
     updateProfile: useCallback((payload) => dispatch(updateProfile(payload)).unwrap(), [dispatch]),
     changePassword: useCallback((payload) => dispatch(changePassword(payload)).unwrap(), [dispatch]),
+    deactivateAccount: useCallback(
+      (payload = {}) => dispatch(deactivateAccount(payload)).unwrap(),
+      [dispatch]
+    ),
+    deleteAccount: useCallback((payload) => dispatch(deleteAccount(payload)).unwrap(), [dispatch]),
     forgotPassword: useCallback((payload) => dispatch(forgotPassword(payload)).unwrap(), [dispatch]),
     resetPasswordConfirm: useCallback(
       (payload) => dispatch(resetPasswordConfirm(payload)).unwrap(),

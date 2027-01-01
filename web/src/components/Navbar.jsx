@@ -56,9 +56,6 @@ export function Navbar() {
               <NavLink to="/profile" className={navClass}>
                 Profile
               </NavLink>
-              <NavLink to="/change-password" className={navClass}>
-                Security
-              </NavLink>
               {isAdmin && (
                 <NavLink to="/admin" className={navClass}>
                   Admin
@@ -114,13 +111,6 @@ export function Navbar() {
                 </NavLink>
                 <NavLink to="/profile" onClick={() => setMenuOpen(false)} className={navClass}>
                   Profile
-                </NavLink>
-                <NavLink
-                  to="/change-password"
-                  onClick={() => setMenuOpen(false)}
-                  className={navClass}
-                >
-                  Change Password
                 </NavLink>
                 {isAdmin ? (
                   <NavLink

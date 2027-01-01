@@ -4,6 +4,7 @@ import {
   clearAdminError,
   clearSelectedUser,
   deleteAdminUser,
+  fetchAdminAuditLogs,
   fetchAdminOverview,
   fetchAdminUserDetail,
   fetchAdminUsers,
@@ -25,6 +26,10 @@ export function useAdmin() {
       (userId, payload) => dispatch(updateAdminUser({ userId, payload })).unwrap(),
       [dispatch]
     ),
-    removeUser: useCallback((userId) => dispatch(deleteAdminUser(userId)).unwrap(), [dispatch]),
+    removeUser: useCallback(
+      (userId, reason = "") => dispatch(deleteAdminUser({ userId, reason })).unwrap(),
+      [dispatch]
+    ),
+    loadAuditLogs: useCallback((params) => dispatch(fetchAdminAuditLogs(params)).unwrap(), [dispatch]),
   };
 }
