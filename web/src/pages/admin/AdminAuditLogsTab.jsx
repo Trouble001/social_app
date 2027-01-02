@@ -40,7 +40,7 @@ export function AdminAuditLogsTab() {
             setPage(1);
             setAction(e.target.value);
           }}
-          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-rose-500 sm:w-56"
+          className="w-full rounded-xl border border-slate-300 cursor-pointer bg-white px-3 py-2 text-sm outline-none focus:border-rose-500 sm:w-56"
         >
           <option value="">All actions</option>
           <option value="deactivated">Deactivated</option>

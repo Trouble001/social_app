@@ -206,3 +206,7 @@ class DeleteAccountSerializer(serializers.Serializer):
         if not user.check_password(value):
             raise serializers.ValidationError("Password is incorrect.")
         return value
+
+
+class VerifyEmailSerializer(serializers.Serializer):
+    token = serializers.CharField(required=True, allow_blank=False, trim_whitespace=True)

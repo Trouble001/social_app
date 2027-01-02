@@ -51,7 +51,7 @@ export function AdminUsersPage() {
             setPage(1);
             setIsActive(e.target.value);
           }}
-          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-rose-500 sm:w-44"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm cursor-pointer outline-none focus:border-rose-500 sm:w-44"
         >
           <option value="">All statuses</option>
           <option value="true">Active</option>
@@ -184,7 +184,7 @@ export function AdminUsersPage() {
                         <button
                           type="button"
                           onClick={() => setEditingUser(u)}
-                          className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium cursor-pointer text-slate-700 hover:bg-slate-50"
                         >
                           Edit
                         </button>
@@ -193,7 +193,7 @@ export function AdminUsersPage() {
                           disabled={mutating || isSelf}
                           title={isSelf ? "Cannot delete your own account" : "Delete user"}
                           onClick={() => handleDelete(u)}
-                          className="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {isSelf ? "You" : "Delete"}
                         </button>

@@ -1,4 +1,7 @@
 import uuid
+import hashlib
+import secrets
+from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.validators import RegexValidator
@@ -35,6 +38,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     is_email_verified = models.BooleanField(default=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
 
     # Account lifecycle timestamps
     deactivated_at = models.DateTimeField(null=True, blank=True)
@@ -118,3 +122,55 @@ class AccountAuditLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.action} target={self.target_user_id}"
+
+
+# Email verification and token
+class EmailVerificationToken(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="email_verification_tokens",
+    )
+    email = models.EmailField(
+        help_text="Snapshot of the email address this token is allowed to verify."
+    )
+    token_hash = models.CharField(max_length=64, unique=True, db_index=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=["user", "used_at", "expires_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"VerificationToken({self.email}, used={bool(self.used_at)})"
+
+    @staticmethod
+    def hash_token(raw_token: str) -> str:
+        return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def create_for_user(cls, user, ttl_hours: int = 24):
+        """Invalidate older unused tokens and return (instance, raw_token)."""
+        now = timezone.now()
+        cls.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
+
+        raw_token = secrets.token_urlsafe(32)
+        instance = cls.objects.create(
+            user=user,
+            email=user.email.lower().strip(),
+            token_hash=cls.hash_token(raw_token),
+            expires_at=now + timedelta(hours=ttl_hours),
+        )
+        return instance, raw_token
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    @property
+    def is_used(self) -> bool:
+        return self.used_at is not None

@@ -18,8 +18,8 @@ export function SettingsPage() {
   }
   
   return (
-    <section className="w-full bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
-      <div classname="">
+    <section className="w-full mx-auto max-w-2xl bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
+      <div className="space-y-4">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Settings</h1>
         <nav className="gap-2 flex flex-col mt-4 w-full rounded-xl h-auto">
         <NavLink to="/change-password"
@@ -34,7 +34,7 @@ export function SettingsPage() {
           className="block w-full max-w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition-colors text-slate-700 hover:bg-slate-100 hover:text-slate-900">
           Terms of Service
         </NavLink>
-        <NavLink to="/"
+        <NavLink to="/account-lifecycle"
           className="block w-full max-w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition-colors text-slate-700 hover:bg-slate-100 hover:text-slate-900">
           Deactivate or Delete Account
         </NavLink>

@@ -10,8 +10,10 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  resendVerificationEmail,
   resetPasswordConfirm,
   updateProfile,
+  verifyEmail,
 } from "../store/authSlice";
 
 export function useAuth() {
@@ -23,6 +25,7 @@ export function useAuth() {
     status,
     isInitialized,
     isAuthenticated: Boolean(user),
+    isEmailVerified: Boolean(user?.is_email_verified),
     error,
     clearError: useCallback(() => dispatch(clearAuthError()), [dispatch]),
     hydrate: useCallback(() => dispatch(hydrateSession()), [dispatch]),
@@ -31,6 +34,11 @@ export function useAuth() {
     logout: useCallback(() => dispatch(logoutUser()).unwrap(), [dispatch]),
     updateProfile: useCallback((payload) => dispatch(updateProfile(payload)).unwrap(), [dispatch]),
     changePassword: useCallback((payload) => dispatch(changePassword(payload)).unwrap(), [dispatch]),
+    verifyEmail: useCallback((payload) => dispatch(verifyEmail(payload)).unwrap(), [dispatch]),
+    resendVerificationEmail: useCallback(
+      () => dispatch(resendVerificationEmail()).unwrap(),
+      [dispatch]
+    ),
     deactivateAccount: useCallback(
       (payload = {}) => dispatch(deactivateAccount(payload)).unwrap(),
       [dispatch]

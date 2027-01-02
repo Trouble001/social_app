@@ -14,6 +14,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .lifecycle_services import anonymize_delete_user_account
 from .models import AccountAuditLog, Profile
+from .email_verification_services import send_verification_email
 
 User = get_user_model()
 token_generator = PasswordResetTokenGenerator()
@@ -42,6 +43,7 @@ def register_user(validated_data: dict) -> tuple[object, dict[str, str]]:
     profile.save()
 
     user.refresh_from_db()
+    send_verification_email(user)
     tokens = issue_token_pair(user)
     return user, tokens
 

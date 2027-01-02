@@ -12,22 +12,9 @@ function navClass({ isActive }) {
 }
 
 export function Navbar() {
-  const { isAuthenticated, user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const isAdmin = Boolean(user?.is_staff || user?.is_superuser);
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await logout();
-      setMenuOpen(false);
-      navigate("/login", { replace: true });
-    } finally {
-      setLoggingOut(false);
-    }
-  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -56,19 +43,14 @@ export function Navbar() {
               <NavLink to="/profile" className={navClass}>
                 Profile
               </NavLink>
+              <NavLink to="/settings" className={navClass}>
+                Settings
+              </NavLink>
               {isAdmin && (
                 <NavLink to="/admin" className={navClass}>
                   Admin
                 </NavLink>
               )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="ml-1 cursor-pointer rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
-              >
-                {loggingOut ? "Signing out..." : "Logout"}
-              </button>
             </>
           ) : (
             <>
@@ -112,6 +94,9 @@ export function Navbar() {
                 <NavLink to="/profile" onClick={() => setMenuOpen(false)} className={navClass}>
                   Profile
                 </NavLink>
+                <NavLink to="/settings" onClick={() => setMenuOpen(false)} className={navClass}>
+                  Settings
+                </NavLink>
                 {isAdmin ? (
                   <NavLink
                     to="/admin"
@@ -121,14 +106,6 @@ export function Navbar() {
                     Admin
                   </NavLink>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="mt-1 w-full cursor-pointer rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-                >
-                  {loggingOut ? "Signing out..." : "Logout"}
-                </button>
               </>
             ) : (
               <>

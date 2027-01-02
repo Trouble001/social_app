@@ -35,6 +35,16 @@ export async function changePasswordRequest(payload) {
   await apiClient.post(`${API_AUTH_PREFIX}/change-password/`, payload);
 }
 
+export async function verifyEmailRequest(payload) {
+  const { data } = await apiClient.post(`${API_AUTH_PREFIX}/verify-email/`, payload);
+  return data.data;
+}
+
+export async function resendVerificationEmailRequest() {
+  const { data } = await apiClient.post(`${API_AUTH_PREFIX}/resend-verification/`);
+  return data.data;
+}
+
 export async function deactivateAccountRequest(payload = {}) {
   const { data } = await apiClient.post(`${API_AUTH_PREFIX}/deactivate/`, payload);
   return data.data;

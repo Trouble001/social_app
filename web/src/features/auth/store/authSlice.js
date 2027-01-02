@@ -9,8 +9,10 @@ import {
   loginRequest,
   logoutRequest,
   registerRequest,
+  resendVerificationEmailRequest,
   resetPasswordConfirmRequest,
   updateProfileRequest,
+  verifyEmailRequest,
 } from "../api/authApi";
 
 function rejectWithNormalized(thunkAPI, error) {
@@ -67,6 +69,27 @@ export const changePassword = createAsyncThunk("auth/changePassword", async (pay
     return rejectWithNormalized(thunkAPI, error);
   }
 });
+
+// Email verification thunks
+export const verifyEmail = createAsyncThunk("auth/verifyEmail", async (payload, thunkAPI) => {
+  try {
+    return await verifyEmailRequest(payload);
+  } catch (error) {
+    return rejectWithNormalized(thunkAPI, error);
+  }
+});
+
+export const resendVerificationEmail = createAsyncThunk(
+  "auth/resendVerificationEmail",
+  async (_, thunkAPI) => {
+    try {
+      await resendVerificationEmailRequest();
+      return true;
+    } catch (error) {
+      return rejectWithNormalized(thunkAPI, error);
+    }
+  }
+);
 
 export const deactivateAccount = createAsyncThunk(
   "auth/deactivateAccount",
@@ -163,6 +186,29 @@ const authSlice = createSlice({
         state.user = action.payload;
         state.error = null;
       })
+      .addCase(verifyEmail.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(verifyEmail.fulfilled, (state, action) => {
+        if (action.payload && typeof action.payload === "object") {
+          state.user = action.payload;
+        } else if (state.user) {
+          state.user = { ...state.user, is_email_verified: true };
+        }
+        state.error = null;
+      })
+      .addCase(verifyEmail.rejected, (state, action) => {
+        state.error = action.payload ?? null;
+      })
+      .addCase(resendVerificationEmail.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(resendVerificationEmail.fulfilled, (state) => {
+        state.error = null;
+      })
+      .addCase(resendVerificationEmail.rejected, (state, action) => {
+        state.error = action.payload ?? null;
+      })
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
         state.status = "guest";
@@ -190,3 +236,4 @@ export default authSlice.reducer;
 export const selectCurrentUser = (state) => state.auth?.user ?? null;
 export const selectIsAdmin = (state) =>
   Boolean(state.auth?.user?.is_staff || state.auth?.user?.is_superuser);
+export const selectIsEmailVerified = (state) => Boolean(state.auth?.user?.is_email_verified);

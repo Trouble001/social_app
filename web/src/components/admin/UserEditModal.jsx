@@ -149,7 +149,7 @@ export function UserEditModal({ user, onClose, onSave, submitting }) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="bg-inherit border border-rose-200 text-rose-600 w-full sm:w-auto"
+              className="bg-inherit border border-rose-200 text-rose-600 hover:bg-rose-50 w-full sm:w-auto"
             >
               Cancel
             </Button>

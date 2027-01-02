@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AuthFormShell } from "../features/auth/components/AuthFormShell";
 import { useAuth } from "../features/auth/hooks/useAuth";
-import { NavLink, useNavigate } from 'react-router-dom';
 
 export function ProfilePage() {
-  const { user, updateProfile, logout } = useAuth();
+  const { user, updateProfile } = useAuth();
 
   const [username, setUsername] = useState(user?.username || "");
   const [fullName, setFullName] = useState(user?.full_name || "");
@@ -15,7 +14,6 @@ export function ProfilePage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (user) {

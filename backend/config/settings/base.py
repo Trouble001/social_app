@@ -127,3 +127,8 @@ EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@example.com')
+
+FRONTEND_VERIFY_EMAIL_URL = config(
+    "FRONTEND_VERIFY_EMAIL_URL",
+    default="http://localhost:5173/verify-email",
+)

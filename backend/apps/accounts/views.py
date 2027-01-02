@@ -10,6 +10,8 @@ from apps.core.responses import success_response
 from .cookies import build_auth_cookies, clear_auth_cookies, is_mobile_client
 from .lifecycle_services import anonymize_delete_user_account, deactivate_own_account
 from .models import AccountAuditLog
+from .email_verification_services import send_verification_email, verify_email_with_token
+
 from .serializers import (
     ChangePasswordSerializer,
     DeactivateAccountSerializer,
@@ -22,6 +24,7 @@ from .serializers import (
     RegisterSerializer,
     ResetPasswordConfirmSerializer,
     UserSummarySerializer,
+    VerifyEmailSerializer
 )
 from .services import (
     blacklist_refresh_token,
@@ -179,6 +182,41 @@ class ResetPasswordConfirmView(APIView):
             new_password=serializer.validated_data["new_password"],
         )
         return success_response(data=None, message="Password reset successful.")
+
+
+# Email verification views
+class VerifyEmailView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = VerifyEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = verify_email_with_token(serializer.validated_data["token"])
+        data = UserSummarySerializer(user, context={"request": request}).data
+        return success_response(
+            data=data,
+            message="Email verified successfully.",
+            status_code=status.HTTP_200_OK,
+        )
+
+
+class ResendVerificationEmailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.is_email_verified:
+            return success_response(
+                data=None,
+                message="Your email is already verified.",
+                status_code=status.HTTP_200_OK,
+            )
+
+        send_verification_email(request.user)
+        return success_response(
+            data=None,
+            message="A new verification link has been sent to your email.",
+            status_code=status.HTTP_200_OK,
+        )
 
 
 class DeactivateAccountView(APIView):
