@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { AuthFormShell } from "../features/auth/components/AuthFormShell";
 import { useAuth } from "../features/auth/hooks/useAuth";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from 'react-router-dom';
 
 export function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
@@ -15,7 +15,6 @@ export function ProfilePage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -58,16 +57,6 @@ export function ProfilePage() {
       setErrorMessage(err?.message || "Failed to update profile.");
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } finally {
-      setLoggingOut(false);
     }
   }
 
@@ -157,29 +146,6 @@ export function ProfilePage() {
           {submitting ? "Saving..." : "Save changes"}
         </button>
       </form>
-      <nav className="gap-2 flex flex-col mt-4 w-full rounded-xl h-auto">
-        <NavLink to="/change-password"
-          className="block w-full max-w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition-colors text-slate-700 hover:bg-slate-100 hover:text-slate-900">
-          Change Password
-        </NavLink>
-        <NavLink to="/privacy-policy"
-          className="block w-full max-w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition-colors text-slate-700 hover:bg-slate-100 hover:text-slate-900">
-          Privacy Policy
-        </NavLink>
-        <NavLink to="/"
-          className="block w-full max-w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium transition-colors text-slate-700 hover:bg-slate-100 hover:text-slate-900">
-          Terms of Service
-        </NavLink>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="w-full cursor-pointer rounded-xl  px-3 py-2 text-sm font-medium border border-slate-200 text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-        >
-          {loggingOut ? "Signing out..." : "Logout"}
-        </button>
-      </nav>
     </AuthFormShell>
   );
 }

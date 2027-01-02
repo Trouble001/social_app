@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { use, useEffect, useState } from 'react';
 
 const SECTIONS = [
   { id: "overview", title: "1. Overview" },
@@ -44,16 +44,14 @@ export function PrivacyPolicyPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased selection:bg-rose-100 selection:text-rose-900">
-      {/* Top Navbar */}
-      <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">
-        Privacy Policy
-      </span>
-
       {/* Hero Section */}
       <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           <div className="max-w-3xl">
-            <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-rose-600">
+            <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">
+              Privacy Policy
+            </span>
+            <p className="mt-4 mb-3 inline-flex items-center gap-2 text-sm font-semibold text-rose-600">
               <span className="h-2 w-2 rounded-full bg-rose-600" />
               Legal Documentation • 18+ Platform
             </p>
@@ -87,7 +85,7 @@ export function PrivacyPolicyPage() {
       </section>
 
       {/* Main Content Layout */}
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <main className="mx-auto max-w-6xl px-1 py-10 sm:px-2 lg:px-4 lg:py-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Sidebar Table of Contents (Desktop) */}
           <aside className="hidden lg:col-span-3 lg:block">

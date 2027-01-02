@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { BrowserRouter } from "react-router-dom";
+import React, { useEffect } from 'react';
+import { BrowserRouter } from 'react-router-dom';
 import { useDispatch } from "react-redux";
 import { registerSessionExpiredHandler } from "../lib/apiClient";
 import { forceLogout, hydrateSession } from "../features/auth/store/authSlice";
